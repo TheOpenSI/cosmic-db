@@ -8,13 +8,13 @@ from fastapi.middleware.cors import CORSMiddleware
 
 
 ### Internal modules ###
-from ..routers.api_endpoints.users import users_v1_router
-from ..routers.api_endpoints.roles import roles_v1_router
-from ..routers.api_endpoints.services import services_v1_router
-from ..routers.api_endpoints.configurations import configs_v1_router
-from ..routers.api_endpoints.chatboxes import chatboxes_v1_router
-from ..routers.api_endpoints.emissions import emissions_v1_router
-from ..routers.api_endpoints.tokens import tokens_v1_router
+from ..routers.apis.users import users_v1_router
+from ..routers.apis.roles import roles_v1_router
+from ..routers.apis.services import services_v1_router
+from ..routers.apis.configurations import configs_v1_router
+from ..routers.apis.chatboxes import chatboxes_v1_router
+from ..routers.apis.emissions import emissions_v1_router
+from ..routers.apis.tokens import tokens_v1_router
 
 
 # TODO: Need some more research on this usage rather than the deprecation

@@ -6,7 +6,7 @@ from typing import Any
 
 
 ### Internal modules ###
-from ..cores.globals import (
+from ..cores.configs import (
     USER_ROLE,
     LLM_ROLE
 )

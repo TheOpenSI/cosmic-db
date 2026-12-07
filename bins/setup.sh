@@ -10,8 +10,9 @@ cd "$PROJECT_ROOT"
 
 echo "==> Creating required directories..."
 
-mkdir -p docker/secrets
-mkdir -p docker/configs
+mkdir -p docker/postgresql/secrets
+mkdir -p docker/pgadmin/secrets
+mkdir -p docker/pgadmin/configs
 mkdir -p cores
 
 echo "==> Checking and preparing environment/configuration files..."
@@ -40,21 +41,21 @@ done
 for file in examples/postgres_*.example.txt; do
     [ -f "$file" ] || continue
     new_name=$(basename "$file" | sed 's/\.example//')
-    safe_copy "$file" "docker/secrets/$new_name"
+    safe_copy "$file" "docker/postgresql/secrets/$new_name"
 done
 
 # pgAdmin secrets (.txt)
 for file in examples/pgadmin_*.example.txt; do
     [ -f "$file" ] || continue
     new_name=$(basename "$file" | sed 's/\.example//')
-    safe_copy "$file" "docker/secrets/$new_name"
+    safe_copy "$file" "docker/pgadmin/secrets/$new_name"
 done
 
 # pgAdmin configs (.json)
 for file in examples/pgadmin_*.example.json; do
     [ -f "$file" ] || continue
     new_name=$(basename "$file" | sed 's/\.example//')
-    safe_copy "$file" "docker/configs/$new_name"
+    safe_copy "$file" "docker/pgadmin/configs/$new_name"
 done
 
 echo "==> Setup complete!"
