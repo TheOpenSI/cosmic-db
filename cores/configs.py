@@ -28,5 +28,5 @@ cosmic_db_configs: dict[str, str | None] = get_db_env()
 # back to our own db for safe fallback
 COSMIC_AUTH_URL: str | None = cosmic_db_configs.get(
     "COSMIC_AUTH_URL",
-    "http://cosmic-keycloak-fastapi:8081"
+    "http://cosmic-auth-fastapi:8081"
 )
