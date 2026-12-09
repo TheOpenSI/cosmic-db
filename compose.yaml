@@ -36,6 +36,15 @@ services:
         protocol: tcp
         app_protocol: http
         mode: host
+      # NOTE:
+      # For using debugger during development. Remove this during production.
+      - name: cosmic-backend-debugpy
+        target: 5678
+        host_ip: 127.0.0.1
+        published: "5678"
+        protocol: tcp
+        app_protocol: http
+        mode: host
     networks:
         - cosmic-backend
 
