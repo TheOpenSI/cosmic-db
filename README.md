@@ -12,6 +12,7 @@ cosmic-db/
 │   ├── configs/            # Non-sensitive configuration files for Docker services
 │   ├── dockerfiles/        # Dockerfile for each services defined in Docker Compose file
 │   └── secrets/            # Secure storage for sensitive data like database credentials
+├── docs/                   # Repository conventions and the debug session guide
 ├── examples/               # Template files and default values for rapid environment setup
 ├── fixtures/               # Reusable seed data: data_fixtures/ (setup) and test_fixtures/ (demos/tests)
 ├── migrations/             # Alembic database migration scripts and utilities
@@ -357,6 +358,11 @@ postgres=#
 ```
 
 The version number and exact format may vary depending on your PostgreSQL installation, but the prompt indicates a successful connection.
+
+---
+# Debugging
+
+This repository supports a `debugpy` debug session from VS Code. Uncomment the `Debugging` block in `cores/api.py`, start the containers, and attach with the **Attach `debugpy` to CoSMIC Docker container** launch configuration. See the [debug session guide](docs/DEBUG.md) for the full walkthrough.
 
 ---
 # Conventions
