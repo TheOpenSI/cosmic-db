@@ -17,6 +17,17 @@ from ..routers.apis.emissions import emissions_v1_router
 from ..routers.apis.tokens import tokens_v1_router
 
 
+# =====================Debugging========================
+# Uncomment the following lines to enable debugging:
+#
+# import debugpy
+# print("Waiting for debugger attach...")
+# debugpy.listen(("0.0.0.0", 5678))
+# debugpy.wait_for_client()
+# print("Debugger attached!")
+# =======================================================
+
+
 # TODO: Need some more research on this usage rather than the deprecation
 # event: 'startup' & 'shutdown'
 @asynccontextmanager
