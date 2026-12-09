@@ -4,8 +4,8 @@ Schema and seed data are versioned with [Alembic](https://alembic.sqlalchemy.org
 
 | Config | Revisions | Version table | Purpose |
 | --- | --- | --- | --- |
-| `initial-alembic.ini` | `migrations/initial_versions/` | `initial_alembic_version` | Schema + essential data |
-| `demo-alembic.ini` | `migrations/demo_versions/` | `demo_alembic_version` | Optional demo/test data |
+| `migrations/initial-alembic.ini` | `migrations/initials/` | `initial_alembic_version` | Schema + essential data |
+| `migrations/demo-alembic.ini` | `migrations/demos/` | `demo_alembic_version` | Optional demo/test data |
 
 Run both from the `cosmic-db/` directory with the project's environment active.
 
@@ -19,31 +19,31 @@ fixture set. This keeps future schema changes isolated to a single revision.
 
 ```bash
 # Linux/MacOS
-.venv/bin/alembic -c initial-alembic.ini upgrade head    # create everything and seed essential data
-.venv/bin/alembic -c initial-alembic.ini downgrade base  # drop everything
+.venv/bin/alembic -c migrations/initial-alembic.ini upgrade head    # create everything and seed essential data
+.venv/bin/alembic -c migrations/initial-alembic.ini downgrade base  # drop everything
 ```
 ```ps1
 # Windows
-.venv/Scripts/alembic -c initial-alembic.ini upgrade head    # create everything and seed essential data
-.venv/Scripts/alembic -c initial-alembic.ini downgrade base  # drop everything
+.venv/Scripts/alembic -c migrations/initial-alembic.ini upgrade head    # create everything and seed essential data
+.venv/Scripts/alembic -c migrations/initial-alembic.ini downgrade base  # drop everything
 ```
 
 Add a schema change as a new revision instead of editing existing ones:
 
 ```bash
 # Linux/MacOS
-.venv/bin/alembic -c initial-alembic.ini revision --autogenerate -m "add <thing>"
+.venv/bin/alembic -c migrations/initial-alembic.ini revision --autogenerate -m "add <thing>"
 ```
 ```ps1
 # Windows
-.venv/Scripts/alembic -c initial-alembic.ini revision --autogenerate -m "add <thing>"
+.venv/Scripts/alembic -c migrations/initial-alembic.ini revision --autogenerate -m "add <thing>"
 ```
 
 ## Fixtures
 
-1. `fixtures/data_fixtures/`: essential data used by the pre-populate revisions (`roles.py`, `users.py`, `services.py`, `configurations.py`). Each module exposes row builders plus the natural keys used to revert its own rows.
+1. `fixtures/datas/`: essential data used by the pre-populate revisions (`roles.py`, `users.py`, `services.py`, `configurations.py`). Each module exposes row builders plus the natural keys used to revert its own rows.
 
-2. `fixtures/test_fixtures/`: demo/test data (`emissions.py`, `chatboxes.py`).
+2. `fixtures/tests/`: demo/test data (`emissions.py`, `chatboxes.py`).
 
 ## Demo/test data
 
@@ -51,23 +51,23 @@ Demo data lives in its own revision lineage and version table, so it never affec
 
 ```bash
 # Linux/MacOS
-.venv/bin/alembic -c demo-alembic.ini upgrade head
+.venv/bin/alembic -c migrations/demo-alembic.ini upgrade head
 ```
 ```ps1
 # Windows
-.venv/Scripts/alembic -c demo-alembic.ini upgrade head
+.venv/Scripts/alembic -c migrations/demo-alembic.ini upgrade head
 ```
 
 Tune the generated data with `-x` arguments (defaults shown):
 
 ```bash
 # Linux/MacOS
-.venv/bin/alembic -c demo-alembic.ini -x rows=50 -x users=1 \
+.venv/bin/alembic -c migrations/demo-alembic.ini -x rows=50 -x users=1 \
   -x days-back=180 -x chatboxes=6 -x messages=10 upgrade head
 ```
 ```ps1
 # Windows
-.venv/Scripts/alembic -c demo-alembic.ini -x rows=50 -x users=1 `
+.venv/Scripts/alembic -c migrations/demo-alembic.ini -x rows=50 -x users=1 `
   -x days-back=180 -x chatboxes=6 -x messages=10 upgrade head
 ```
 
@@ -83,9 +83,9 @@ Revert demo data (clears the `emissions` and `chatboxes` tables entirely; this i
 
 ```bash
 # Linux/MacOS
-.venv/bin/alembic -c demo-alembic.ini downgrade base
+.venv/bin/alembic -c migrations/demo-alembic.ini downgrade base
 ```
 ```ps1
 # Windows
-.venv/Scripts/alembic -c demo-alembic.ini downgrade base
+.venv/Scripts/alembic -c migrations/demo-alembic.ini downgrade base
 ```
