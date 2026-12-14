@@ -13,7 +13,7 @@ CONFIG_NAME: str = "Default Configuration"
 def configuration_rows() -> list[dict]:
     general = {
         "provider": "ollama",
-        "model": "llama3.2:1b",
+        "model": "qwen2.5:7b",
         "is_quantised": False,
         "seed": 0,
         "default_knowledge_path": "/app/data/default/",
