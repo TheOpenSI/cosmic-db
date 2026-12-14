@@ -1,7 +1,7 @@
 """create roles table
 
 Revision ID: 5e619964a5b8
-Revises: 
+Revises:
 Create Date: 2026-11-08 15:36:55.888571
 
 """
