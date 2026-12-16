@@ -224,8 +224,8 @@ __marimo__/
 .streamlit/secrets.toml
 
 # Dockers
-docker/secrets/
-docker/configs/
+docker/*/secrets/
+docker/*/configs/
 
 # Whitelists
 !examples/*.env*

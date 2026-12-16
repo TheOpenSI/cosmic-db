@@ -25,7 +25,7 @@ from ...libraries.l337.matcher import (
     ImmutableFieldLeetRegexMatcher
 )
 from ...cores.db import SessionDependency
-from ...apis.table_models.services import Services
+from ...models.tables.services import Services
 
 
 # Filler words an attacker may inject around/inside a core service name to

@@ -7,7 +7,7 @@ from sqlalchemy import (
 from alembic import context
 from sqlmodel import SQLModel
 
-from apis.table_models import *
+from models.tables import *
 from cores.db import cosmic_db_url
 
 

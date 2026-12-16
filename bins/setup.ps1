@@ -12,8 +12,9 @@ Set-Location $projectRoot
 
 Write-Host "==> Creating required directories..."
 
-New-Item -ItemType Directory -Force -Path "docker\secrets" | Out-Null
-New-Item -ItemType Directory -Force -Path "docker\configs" | Out-Null
+New-Item -ItemType Directory -Force -Path "docker\postgresql\secrets" | Out-Null
+New-Item -ItemType Directory -Force -Path "docker\pgadmin\secrets" | Out-Null
+New-Item -ItemType Directory -Force -Path "docker\pgadmin\configs" | Out-Null
 New-Item -ItemType Directory -Force -Path "cores" | Out-Null
 
 Write-Host "==> Checking and preparing environment/configuration files..."
@@ -44,21 +45,21 @@ foreach ($file in (Get-ChildItem -Path "examples" -Filter "cosmic_cfg*.example.e
 foreach ($file in (Get-ChildItem -Path "examples" -Filter "postgres_*.example.txt" -ErrorAction SilentlyContinue))
 {
     $newName = $file.Name -replace "\.example", ""
-    Invoke-SafeCopy -Source $file.FullName -Destination "docker\secrets\$newName"
+    Invoke-SafeCopy -Source $file.FullName -Destination "docker\postgresql\secrets\$newName"
 }
 
 # pgAdmin secrets (.txt)
 foreach ($file in (Get-ChildItem -Path "examples" -Filter "pgadmin_*.example.txt" -ErrorAction SilentlyContinue))
 {
     $newName = $file.Name -replace "\.example", ""
-    Invoke-SafeCopy -Source $file.FullName -Destination "docker\secrets\$newName"
+    Invoke-SafeCopy -Source $file.FullName -Destination "docker\pgadmin\secrets\$newName"
 }
 
 # pgAdmin configs (.json)
 foreach ($file in (Get-ChildItem -Path "examples" -Filter "pgadmin_*.example.json" -ErrorAction SilentlyContinue))
 {
     $newName = $file.Name -replace "\.example", ""
-    Invoke-SafeCopy -Source $file.FullName -Destination "docker\configs\$newName"
+    Invoke-SafeCopy -Source $file.FullName -Destination "docker\pgadmin\configs\$newName"
 }
 
 Write-Host "==> Setup complete!"

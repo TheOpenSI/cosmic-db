@@ -2,29 +2,35 @@
 
 ```md
 cosmic-db/
-├── apis/                   # CoSMIC BE API Endpoints (Implementation)
-│   ├── data_models/        # Pydantic models for request validation and API responses
-│   ├── table_models/       # SQLModel ORM table definitions mapped to PostgreSQL database tables
-│   └── base_models.py      # SQLModel base classes inherited by both table and data models
 ├── bins/                   # Helper scripts, 3rd vendor binaries, etc
-├── cores/                  # Central backend logic, database engines, and global configurations
+├── cores/                  # Central backend logic, database engine, configs and OpenAPI tags
 ├── docker/                 # Containerization resources and orchestration files
-│   ├── configs/            # Non-sensitive configuration files for Docker services
-│   ├── dockerfiles/        # Dockerfile for each services defined in Docker Compose file
-│   └── secrets/            # Secure storage for sensitive data like database credentials
-├── docs/                   # Repository conventions and the debug session guide
+│   ├── fastapi/            # FastAPI service Dockerfile
+│   ├── pgadmin/            # pgAdmin Dockerfile, secrets and non-sensitive configs
+│   └── postgresql/         # PostgreSQL Dockerfile and secrets
+├── docs/                   # Repository conventions
 ├── examples/               # Template files and default values for rapid environment setup
-├── fixtures/               # Reusable seed data: data_fixtures/ (setup) and test_fixtures/ (demos/tests)
+├── fixtures/               # Reusable seed data: datas/ (setup) and tests/ (demos/tests)
+├── interfaces/             # Shared contracts (abstract validators and service APIs)
+├── libraries/              # In-repo libraries (e.g. the l337 immutable-field matcher)
 ├── migrations/             # Alembic database migration scripts and utilities
 │   ├── utils/              # Shell scripts for running migrations automatically on container startup
-│   ├── initial_versions/   # One revision per table and per essential-data fixture
-│   ├── demo_versions/      # Optional demo/test data revisions (see demo-alembic.ini)
+│   ├── initials/           # One revision per table and per essential-data fixture
+│   ├── demos/              # Optional demo/test data revisions (see demo-alembic.ini)
+│   ├── initial-alembic.ini # Baseline Alembic config (migration locations and logging)
+│   ├── demo-alembic.ini    # Optional Alembic config for demo/test data (own version table)
 │   └── README.md           # Migration workflow, revision layout, and demo data
-├── routers/                # CoSMIC BE API Endpoints (Interface)
-│   ├── api_endpoints/      # Requests to CoSMIC BE's API endpoints goes here
-│   └── normal_endpoints/   # Requests to CoSMIC BE's non-API endpoints goes here
-├── types/                  # Shared type definitions used across the application
-│   └── api_responses/      # Pydantic response wrapper models returned to API clients
+├── models/                 # SQLModel and Pydantic models (multiple-models pattern)
+│   ├── bases/              # SQLModel base classes inherited by table and data models
+│   ├── datas/              # Pydantic models for request validation and API responses
+│   ├── filters/            # Query filter models for special endpoints
+│   ├── responses/          # Pydantic response wrapper models returned to API clients
+│   ├── schemas/            # Pydantic validation for JSONB column contents
+│   └── tables/             # SQLModel ORM table definitions mapped to PostgreSQL database tables
+├── routers/                # CoSMIC BE HTTP surface
+│   ├── apis/               # Requests to CoSMIC BE's API endpoints goes here
+│   └── regulars/           # Requests to CoSMIC BE's non-API endpoints goes here
+├── tests/                  # Test placeholders (units/, integrations/, applications/, e2e/)
 ├── utils/                  # Helper functions and shared utility scripts
 ├── .dockerignore           # Files excluded from Docker builds
 ├── .gitattributes          # Git configuration for path attributes
@@ -34,8 +40,6 @@ cosmic-db/
 ├── LICENSE                 # Project licensing information (MIT)
 ├── README.md               # This's what you're seeing right now
 ├── __init__.py             # Package initialisation (import paths and relative imports)
-├── initial-alembic.ini     # Baseline Alembic config (migration locations and logging)
-├── demo-alembic.ini        # Optional Alembic config for demo/test data (own version table)
 ├── compose.yaml            # Docker Compose specification for orchestrating all BE-only services
 ├── main.py                 # Primary entry point for FastAPI application
 ├── pyproject.toml          # Project metadata and dependency definitions
@@ -118,12 +122,13 @@ Create the necessary directories first:
 
 ```bash
 # Linux/MacOS
-mkdir -p docker/{secrets,configs}
+mkdir -p docker/postgresql/secrets docker/pgadmin/{secrets,configs}
 ```
 ```ps1
 # Windows
-New-Item -Type Directory -Name secrets -Path .\docker\
-New-Item -Type Directory -Name configs -Path .\docker\
+New-Item -Type Directory -Force -Path .\docker\postgresql\secrets
+New-Item -Type Directory -Force -Path .\docker\pgadmin\secrets
+New-Item -Type Directory -Force -Path .\docker\pgadmin\configs
 ```
 
 Then, copy the following files from the `examples/` directory to the following location:
@@ -135,11 +140,11 @@ Then, copy the following files from the `examples/` directory to the following l
 - `examples/cosmic_*.example.env` &rarr; `cores/cosmic_*.env` (contains core application environment variables).
 
 2. **PostgreSQL service**:
-- `examples/postgres_*.example.txt` &rarr; `docker/secrets/postgres_*.txt` (contains PostgreSQL database credentials and configuration files).
+- `examples/postgres_*.example.txt` &rarr; `docker/postgresql/secrets/postgres_*.txt` (contains PostgreSQL database credentials and configuration files).
 
 3. **pgAdmin service**:
-- `examples/pgadmin_*.example.txt` &rarr; `docker/secrets/pgadmin_*.txt` (contains pgAdmin credentials and authentication files).
-- `examples/pgadmin_*.example.json` &rarr; `docker/configs/pgadmin_*.json` (contains pgAdmin server definitions and non-sensitive configuration).
+- `examples/pgadmin_*.example.txt` &rarr; `docker/pgadmin/secrets/pgadmin_*.txt` (contains pgAdmin credentials and authentication files).
+- `examples/pgadmin_*.example.json` &rarr; `docker/pgadmin/configs/pgadmin_*.json` (contains pgAdmin server definitions and non-sensitive configuration).
 
 > [!TIP]
 > Before finalising these files, review and adjust default values (Keep default setting if you're unsure about whether or not to modify it):
@@ -204,11 +209,11 @@ Schema and seed data are managed with Alembic. From `cosmic-db/`, run:
 
 ```bash
 # Linux/MacOS
-.venv/bin/alembic -c initial-alembic.ini upgrade head
+.venv/bin/alembic -c migrations/initial-alembic.ini upgrade head
 ```
 ```ps1
 # Windows
-.venv/Scripts/alembic -c initial-alembic.ini upgrade head
+.venv/Scripts/alembic -c migrations/initial-alembic.ini upgrade head
 ```
 
 See [`migrations/README.md`](migrations/README.md) for the full workflow, revision layout, demo/test data seeding, and `-x` options.
@@ -252,7 +257,7 @@ docker compose up --build -d # Docker run through lightweight Linux VM on Window
 Once the containers are running, you can verify that all services are working correctly by these way:
 
 1. **FastAPI**: [localhost:3000/docs](http://localhost:3000/docs)
-2. **pgAdmin**: [localhost:5050](http://localhost:5050) **(use credentials from `docker/secrets/pgadmin_*.txt`, and `PGADMIN_DEFAULT_EMAIL` environment value in compose file)**
+2. **pgAdmin**: [localhost:5050](http://localhost:5050) **(use credentials from `docker/pgadmin/secrets/pgadmin_*.txt`, and `PGADMIN_DEFAULT_EMAIL` environment value in compose file)**
 3. **PostgreSQL**:
 - We disabled direct access by default as this's totally viewable from **pgAdmin**. However, you can still do it by typing this in your terminal:
 
