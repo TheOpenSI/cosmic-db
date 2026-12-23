@@ -1,36 +1,45 @@
 <h1 align="center">Directory Hierarchy</h1>
 
 ```md
-COSMIC-DB/
-├── apis/                   # CoSMIC BE API Endpoints (Implementation)
-│   ├── data_models/        # Pydantic models for request validation and API responses
-│   ├── table_models/       # SQLModel ORM table definitions mapped to PostgreSQL database tables
-│   └── base_models.py      # SQLModel base classes inherited by both table and data models
-├── cores/                  # Central backend logic, database engines, and global configurations
+cosmic-db/
+├── bins/                   # Helper scripts, 3rd vendor binaries, etc
+├── cores/                  # Central backend logic, database engine, configs and OpenAPI tags
 ├── docker/                 # Containerization resources and orchestration files
-│   ├── configs/            # Non-sensitive configuration files for Docker services
-│   ├── dockerfiles/        # Dockerfile for each services defined in Docker Compose file
-│   └── secrets/            # Secure storage for sensitive data like database credentials
+│   ├── fastapi/            # FastAPI service Dockerfile
+│   ├── pgadmin/            # pgAdmin Dockerfile, secrets and non-sensitive configs
+│   └── postgresql/         # PostgreSQL Dockerfile and secrets
+├── docs/                   # Repository conventions
 ├── examples/               # Template files and default values for rapid environment setup
+├── fixtures/               # Reusable seed data: datas/ (setup) and tests/ (demos/tests)
+├── interfaces/             # Shared contracts (abstract validators and service APIs)
+├── libraries/              # In-repo libraries (e.g. the l337 immutable-field matcher)
 ├── migrations/             # Alembic database migration scripts and utilities
 │   ├── utils/              # Shell scripts for running migrations automatically on container startup
-│   ├── versions/           # Versioned Alembic migration files for schema creation and data pre-population
-│   └── README              # Alembic-generated readme describing the migration configuration
-├── routers/                # CoSMIC BE API Endpoints (Interface)
-│   ├── api_endpoints/      # Requests to CoSMIC BE's API endpoints goes here
-│   └── normal_endpoints/   # Requests to CoSMIC BE's non-API endpoints goes here
-├── types/                  # Shared type definitions used across the application
-│   └── api_responses/      # Pydantic response wrapper models returned to API clients
+│   ├── initials/           # One revision per table and per essential-data fixture
+│   ├── demos/              # Optional demo/test data revisions (see demo-alembic.ini)
+│   ├── initial-alembic.ini # Baseline Alembic config (migration locations and logging)
+│   ├── demo-alembic.ini    # Optional Alembic config for demo/test data (own version table)
+│   └── README.md           # Migration workflow, revision layout, and demo data
+├── models/                 # SQLModel and Pydantic models (multiple-models pattern)
+│   ├── bases/              # SQLModel base classes inherited by table and data models
+│   ├── datas/              # Pydantic models for request validation and API responses
+│   ├── filters/            # Query filter models for special endpoints
+│   ├── responses/          # Pydantic response wrapper models returned to API clients
+│   ├── schemas/            # Pydantic validation for JSONB column contents
+│   └── tables/             # SQLModel ORM table definitions mapped to PostgreSQL database tables
+├── routers/                # CoSMIC BE HTTP surface
+│   ├── apis/               # Requests to CoSMIC BE's API endpoints goes here
+│   └── regulars/           # Requests to CoSMIC BE's non-API endpoints goes here
+├── tests/                  # Test placeholders (units/, integrations/, applications/, e2e/)
 ├── utils/                  # Helper functions and shared utility scripts
 ├── .dockerignore           # Files excluded from Docker builds
 ├── .gitattributes          # Git configuration for path attributes
 ├── .gitignore              # Files excluded from version control
-├── .python-version         # Pinned Python version for the project (benefical to `uv` only)
-├── CONTRIBUTING            # Guidelines for project contributors
+├── .python-version         # Pinned Python version for the project (beneficial to `uv` only)
+├── CONTRIBUTING.md         # Guidelines for project contributors
 ├── LICENSE                 # Project licensing information (MIT)
 ├── README.md               # This's what you're seeing right now
-├── __init__.py             # Package initialisation (mainly for relative import usages)
-├── alembic.ini             # Alembic configuration file defining migration script location and logging
+├── __init__.py             # Package initialisation (import paths and relative imports)
 ├── compose.yaml            # Docker Compose specification for orchestrating all BE-only services
 ├── main.py                 # Primary entry point for FastAPI application
 ├── pyproject.toml          # Project metadata and dependency definitions
@@ -44,15 +53,15 @@ Before setting up, decide which one is the correct purpose when you get to this 
 
 > [!NOTE]
 > The rest of this guide covers **Purpose 1**. For **Purpose 2**, refer to the
-> setup instructions in [CoSMIC_Docker repository](https://github.com/TheOpenSI/CoSMIC_Docker)
+> setup instructions in [cosmic-docker repository](https://github.com/TheOpenSI/cosmic-docker)
 
 1. **Module-only**: you are working on this part of the project in isolation (e.g., only CoSMIC BE).
-2. **Full-stack**: you need an end-to-end test run across all services (Front-end &rarr; Back-end &rarr; CoSMIC).
+2. **Full-stack**: you need an end-to-end test run across all services (**Front-end** &rarr; **Back-end** &rarr; **CoSMIC**).
 
 Next, ensure you have the appropriate tools installed depending on your chosen execution method. This guide supports:
 
-- **Native setup** (running CoSMIC BE directly on your machine)
-- **Docker setup** (running CoSMIC BE in isolated containers)
+- **Native setup** (running **CoSMIC BE** directly on your machine)
+- **Docker setup** (running **CoSMIC BE** in isolated containers)
 
 
 | **Tool**   | **Docker Setup**                       | **Native Setup**                               |
@@ -68,24 +77,24 @@ Then, start by cloning the repository using your preferred method:
 
 ```bash
 # Linux/MacOS
-git clone https://github.com/TheOpenSI/CoSMIC_DB.git    # Using HTTPS (recommended for most users)
-git clone git@github.com:TheOpenSI/CoSMIC_DB.git        # Using SSH (recommended if you've SSH keys configured)
+git clone https://github.com/TheOpenSI/cosmic-db.git    # Using HTTPS (recommended for most users)
+git clone git@github.com:TheOpenSI/cosmic-db.git        # Using SSH (recommended if you've SSH keys configured)
 ```
 ```ps1
 # Windows
-git clone https://github.com/TheOpenSI/CoSMIC_DB.git    # Using HTTPS (recommended for most users)
-git clone git@github.com:TheOpenSI/CoSMIC_DB.git        # Using SSH (recommended if you've SSH keys configured)
+git clone https://github.com/TheOpenSI/cosmic-db.git    # Using HTTPS (recommended for most users)
+git clone git@github.com:TheOpenSI/cosmic-db.git        # Using SSH (recommended if you've SSH keys configured)
 ```
 
 Once cloned, navigate to the project root directory:
 
 ```bash
 # Linux/MacOS
-cd CoSMIC_DB/
+cd cosmic-db/
 ```
 ```ps1
 # Windows
-Set-Location CoSMIC_DB\
+Set-Location cosmic-db\
 ```
 
 ---
@@ -93,34 +102,49 @@ Set-Location CoSMIC_DB\
 
 Our backend expects configuration files to be organised in specific locations depending on your chosen setup method. Understanding this structure will help you prepare the environment correctly.
 
+> [!TIP]
+> You can follow the instructions below to understand what these 2 scripts will
+> do, or simply run it to automatically configure your environment for running
+> database micro-service as a Docker container.
+
+```bash
+# Linux/MacOS
+./bins/setup.sh
+```
+```ps1
+# Windows
+.\bins\setup.ps1
+```
+
 ## Docker Configuration
 
 Create the necessary directories first:
 
 ```bash
 # Linux/MacOS
-mkdir -p docker/{secrets,configs}
+mkdir -p docker/postgresql/secrets docker/pgadmin/{secrets,configs}
 ```
 ```ps1
 # Windows
-New-Item -Type Directory -Name secrets -Path .\docker\
-New-Item -Type Directory -Name configs -Path .\docker\
+New-Item -Type Directory -Force -Path .\docker\postgresql\secrets
+New-Item -Type Directory -Force -Path .\docker\pgadmin\secrets
+New-Item -Type Directory -Force -Path .\docker\pgadmin\configs
 ```
 
 Then, copy the following files from the `examples/` directory to the following location:
 
 > [!IMPORTANT]
-> Remember to remove `.example` suffix from each filenames.
+> Remove `.example` suffix from each filename.
 
 1. **Backend service**:
 - `examples/cosmic_*.example.env` &rarr; `cores/cosmic_*.env` (contains core application environment variables).
 
 2. **PostgreSQL service**:
-- `examples/postgres_*.example.txt` &rarr; `docker/secrets/postgres_*.txt` (contains PostgreSQL database credentials and configuration files).
+- `examples/postgres_*.example.txt` &rarr; `docker/postgresql/secrets/postgres_*.txt` (contains PostgreSQL database credentials and configuration files).
 
 3. **pgAdmin service**:
-- `examples/pgadmin_*.example.txt` &rarr; `docker/secrets/pgadmin_*.txt` (contains pgAdmin credentials and authentication files).
-- `examples/pgadmin_*.example.json` &rarr; `docker/configs/pgadmin_*.json` (contains pgAdmin server definitions and non-sensitive configuration).
+- `examples/pgadmin_*.example.txt` &rarr; `docker/pgadmin/secrets/pgadmin_*.txt` (contains pgAdmin credentials and authentication files).
+- `examples/pgadmin_*.example.json` &rarr; `docker/pgadmin/configs/pgadmin_*.json` (contains pgAdmin server definitions and non-sensitive configuration).
 
 > [!TIP]
 > Before finalising these files, review and adjust default values (Keep default setting if you're unsure about whether or not to modify it):
@@ -179,6 +203,22 @@ $env:OPENAI_API_KEY=
 ```
 
 ---
+# Database Migrations
+
+Schema and seed data are managed with Alembic. From `cosmic-db/`, run:
+
+```bash
+# Linux/MacOS
+.venv/bin/alembic -c migrations/initial-alembic.ini upgrade head
+```
+```ps1
+# Windows
+.venv/Scripts/alembic -c migrations/initial-alembic.ini upgrade head
+```
+
+See [`migrations/README.md`](migrations/README.md) for the full workflow, revision layout, demo/test data seeding, and `-x` options.
+
+---
 # Setup & Execution
 
 > [!TIP]
@@ -217,20 +257,20 @@ docker compose up --build -d # Docker run through lightweight Linux VM on Window
 Once the containers are running, you can verify that all services are working correctly by these way:
 
 1. **FastAPI**: [localhost:3000/docs](http://localhost:3000/docs)
-2. **pgAdmin**: [localhost:5050](http://localhost:5050) **(use credentials from `docker/secrets/pgadmin_*.txt`, and `PGADMIN_DEFAULT_EMAIL` environment value in compose file)**
+2. **pgAdmin**: [localhost:5050](http://localhost:5050) **(use credentials from `docker/pgadmin/secrets/pgadmin_*.txt`, and `PGADMIN_DEFAULT_EMAIL` environment value in compose file)**
 3. **PostgreSQL**:
 - We disabled direct access by default as this's totally viewable from **pgAdmin**. However, you can still do it by typing this in your terminal:
 
 ```bash
 # Linux/MacOS
-docker exec cosmic-infrastructure-postgres psql -U demo # Refer to NOTE if running on rootless mode
+docker exec cosmic-postgres psql -U demo # Refer to NOTE if running on rootless mode
 ```
 ```ps1
 # Windows
-docker exec cosmic-infrastructure-postgres psql -U demo # Docker run through lightweight Linux VM on Windows so it's rootless by default
+docker exec cosmic-postgres psql -U demo # Docker run through lightweight Linux VM on Windows so it's rootless by default
 ```
 
-or go to **Docker Desktop**, search for `cosmic-infrastructure-postgres` service under `opensi-cosmic-infrastructure` top-level service, click on it then click on **Terminal** icon on the near top right corner.
+or go to **Docker Desktop**, search for `cosmic-postgres` service under `opensi-cosmic` top-level service, click on it then click on **Terminal** icon on the near top right corner.
 
 If the connection is successful, you'll see the PostgreSQL prompt, which looks like this:
 
@@ -262,7 +302,7 @@ psql --version
 
 ### **1. Installing Dependencies**
 
-Our backend uses **Python (v3.14+)** with the `uv` package manager for dependency management. Once **PostgreSQL (v18+)** is running and you're in the project root directory (`CoSMIC_DB/`), install the project's Python dependencies:
+Our backend uses **Python (v3.14+)** with the `uv` package manager for dependency management. Once **PostgreSQL (v18+)** is running and you're in the project root directory (`cosmic-db/`), install the project's Python dependencies:
 
 ```bash
 # Linux/MacOS
@@ -323,3 +363,13 @@ postgres=#
 ```
 
 The version number and exact format may vary depending on your PostgreSQL installation, but the prompt indicates a successful connection.
+
+---
+# Debugging
+
+This repository supports a `debugpy` debug session from VS Code. Uncomment the `Debugging` block in `cores/api.py`, start the containers, and attach with the **Attach `debugpy` to CoSMIC Docker container** launch configuration. See the [debug session guide](docs/DEBUG.md) for the full walkthrough.
+
+---
+# Conventions
+
+This repository follows the shared [EditorConfig conventions](docs/conventions/EDITORCONFIG.md). See the [live documentation](https://github.com/TheOpenSI/cosmic-docs/blob/main/docs/06-development/editorconfig.md) for the rules and editor setup. Commits follow the shared [Git commit conventions](docs/conventions/GIT.md).

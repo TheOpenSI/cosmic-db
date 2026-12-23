@@ -8,13 +8,24 @@ from fastapi.middleware.cors import CORSMiddleware
 
 
 ### Internal modules ###
-from ..routers.api_endpoints.users import users_v1_router
-from ..routers.api_endpoints.roles import roles_v1_router
-from ..routers.api_endpoints.services import services_v1_router
-from ..routers.api_endpoints.configurations import configs_v1_router
-from ..routers.api_endpoints.chatboxes import chatboxes_v1_router
-# from ..routers.api_endpoints.models import models_v1_router
-# from ..routers.api_endpoints.statistics import statistics_v1_router
+from ..routers.apis.users import users_v1_router
+from ..routers.apis.roles import roles_v1_router
+from ..routers.apis.services import services_v1_router
+from ..routers.apis.configurations import configs_v1_router
+from ..routers.apis.chatboxes import chatboxes_v1_router
+from ..routers.apis.emissions import emissions_v1_router
+from ..routers.apis.tokens import tokens_v1_router
+
+
+# =====================Debugging========================
+# Uncomment the following lines to enable debugging:
+#
+# import debugpy
+# print("Waiting for debugger attach...")
+# debugpy.listen(("0.0.0.0", 5678))
+# debugpy.wait_for_client()
+# print("Debugger attached!")
+# =======================================================
 
 
 # TODO: Need some more research on this usage rather than the deprecation
@@ -31,7 +42,10 @@ async def lifespan(app: FastAPI):
     # Equivalent to 'shutdown' event
 
 
-cosmic_app: FastAPI = FastAPI(lifespan=lifespan)
+cosmic_app: FastAPI = FastAPI(
+    lifespan=lifespan,
+    title="CoSMIC Database API"
+)
 
 
 # NOTE: enable CORS on application level (only on dev)
@@ -63,5 +77,5 @@ cosmic_app.include_router(router=roles_v1_router)
 cosmic_app.include_router(router=services_v1_router)
 cosmic_app.include_router(router=configs_v1_router)
 cosmic_app.include_router(router=chatboxes_v1_router)
-# cosmic_app.include_router(router=models_v1_router)
-# cosmic_app.include_router(router=statistics_v1_router)
+cosmic_app.include_router(router=emissions_v1_router)
+cosmic_app.include_router(router=tokens_v1_router)

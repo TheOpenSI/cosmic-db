@@ -12,7 +12,7 @@ services:
     restart: unless-stopped
     build:
       context: ./
-      dockerfile: ./docker/dockerfiles/fastapi.Dockerfile
+      dockerfile: ./docker/fastapi/fastapi.Dockerfile
     # NOTE:
     # Live mounting for auto reload on dev only. Remove it and the
     # corresponding top-level volume on prod.
@@ -33,6 +33,15 @@ services:
         target: 8000
         host_ip: 127.0.0.1
         published: "8000"
+        protocol: tcp
+        app_protocol: http
+        mode: host
+      # NOTE:
+      # For using debugger during development. Remove this during production.
+      - name: cosmic-backend-debugpy
+        target: 5678
+        host_ip: 127.0.0.1
+        published: "${COSMIC_DB_DEBUG_PORT:-5678}"
         protocol: tcp
         app_protocol: http
         mode: host
@@ -58,7 +67,7 @@ services:
         POSTGRES_PASSWORD_FILE: /run/secrets/pwd.txt
     build:
       context: ./
-      dockerfile: ./docker/dockerfiles/postgres.Dockerfile
+      dockerfile: ./docker/postgresql/postgres.Dockerfile
     volumes:
       - type: volume
         source: cosmic-postgres-data
@@ -82,14 +91,13 @@ services:
         target: /pgadmin4/servers.json
     build:
       context: ./
-      dockerfile: ./docker/dockerfiles/pgadmin.Dockerfile
+      dockerfile: ./docker/pgadmin/pgadmin.Dockerfile
     volumes:
       - type: volume
         source: cosmic-pgadmin-data
         target: /var/lib/pgadmin
-    # NOTE: For quick debugging (on dev only)
     ports:
-      - name: cosmic-pgadmin-gunicorn
+      - name: cosmic-pgadmin
         target: 80
         host_ip: 127.0.0.1
         published: "5050"
@@ -98,7 +106,6 @@ services:
         mode: host
     networks:
         - cosmic-backend
-
 
 volumes:
   # NOTE: as explained above, define this only in dev (delete on prod).
@@ -124,18 +131,18 @@ networks:
 
 secrets:
   cosmic-postgres-user:
-    file: ./docker/secrets/postgres_usr.txt
+    file: ./docker/postgresql/secrets/postgres_usr.txt
 
   cosmic-postgres-database:
-    file: ./docker/secrets/postgres_db.txt
+    file: ./docker/postgresql/secrets/postgres_db.txt
 
   cosmic-postgres-password:
-    file: ./docker/secrets/postgres_pwd.txt
+    file: ./docker/postgresql/secrets/postgres_pwd.txt
 
   cosmic-pgadmin-password:
-    file: ./docker/secrets/pgadmin_pwd.txt
+    file: ./docker/pgadmin/secrets/pgadmin_pwd.txt
 
 
 configs:
   cosmic-pgadmin-server:
-    file: ./docker/configs/pgadmin_svr.json
+    file: ./docker/pgadmin/configs/pgadmin_svr.json
