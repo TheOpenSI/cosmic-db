@@ -1,0 +1,48 @@
+name: Dependabot Auto-merge
+
+on:
+  pull_request_target:
+    types: [opened, reopened]
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+  vulnerability-alerts: read
+
+jobs:
+  auto-merge:
+    if: github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch Dependabot metadata
+        id: metadata
+        uses: dependabot/fetch-metadata@v3
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Check for critical Dependabot alerts
+        id: alerts
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          DEPENDENCY_NAMES: ${{ steps.metadata.outputs.dependency-names }}
+        run: |
+          echo "critical=false" >> "$GITHUB_OUTPUT"
+          matched=$(gh api --paginate "repos/$REPO/dependabot/alerts?state=open&per_page=100" \
+            | jq -rs --arg deps "$DEPENDENCY_NAMES" '
+              ($deps | split(",") | map(gsub("^\\s+|\\s+$"; "") | ascii_downcase)) as $names
+              | .[][]
+              | select(.state == "open" and .security_advisory.severity == "critical")
+              | select(.dependency.package.name as $p | ($p | ascii_downcase) as $q | $names | index($q))
+              | .dependency.package.name')
+          if [ -n "$matched" ]; then
+            echo "critical=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Enable auto-merge
+        if: steps.alerts.outputs.critical == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: gh pr merge --auto --rebase "$PR_URL"
