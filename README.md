@@ -252,7 +252,37 @@ docker compose up --build -d # Refer to NOTE if running on rootless mode
 docker compose up --build -d # Docker run through lightweight Linux VM on Windows so it's rootless by default
 ```
 
-### **2. Verifying Docker Services**
+### **2. Customizing Data Mounts**
+
+By default, Postgres and pgAdmin data are stored in Docker named volumes. To
+bind-mount them from host directories instead, create a `compose.override.yaml`
+next to `compose.yaml`:
+
+```yaml
+services:
+  database:
+    volumes:
+      - type: bind
+        source: /path/to/postgresql/data
+        target: /var/lib/postgresql
+
+  database-gui:
+    volumes:
+      - type: bind
+        source: /path/to/pgadmin/data
+        target: /var/lib/pgadmin
+```
+
+Compose loads this override automatically when starting from `cosmic-db`
+(`docker compose up --build -d`).
+
+> [!NOTE]
+> When starting the unified stack from
+> [cosmic-docker](https://github.com/TheOpenSI/cosmic-docker), apply the same
+> override through `cosmic-docker` (its own `compose.override.yaml` or
+> `include`), since the unified stack only includes `compose.yaml`.
+
+### **3. Verifying Docker Services**
 
 Once the containers are running, you can verify that all services are working correctly by these way:
 
